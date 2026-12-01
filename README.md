@@ -11,3 +11,4 @@ Navigate to each year's directory and follow the year-specific README to run the
   - [python](/2024/python/)
   - [sql](/2024/sql/)
 * [2025](/2025/)
+* [2026](/2026/)
