@@ -7,29 +7,34 @@ size_t gkey(size_t x, size_t y) {
   return (x << 8) | y;
 }
 
-long squares(std::set<size_t>& grid, size_t n, size_t max_rot) {
-  size_t squares = 0;
+long squares(std::set<size_t>& grid, size_t n, bool aligned) {
+  size_t count = 0;
 
-  for (size_t square = 1; square < n; square++) {
-    for (size_t y = 0; y < n - square; y++) {
-      for (size_t x = 0; x < n - square; x++) {
-        for (size_t rot = 0; rot < std::min(square, max_rot); rot++) {
-          // Top left corner
-          if (grid.find(gkey(x + rot, y)) == grid.end()) { continue; }
-          // Bottom left corner
-          if (grid.find(gkey(x, y + square - rot)) == grid.end()) { continue; }
-          // Top right corner
-          if (grid.find(gkey(x + square, y + rot)) == grid.end()) { continue; }
-          // Bottom right corner
-          if (grid.find(gkey(x + square - rot, y + square)) == grid.end()) { continue; }
+  auto has = [&](size_t x, size_t y) {
+    return x >= 0 && y >= 0 && x < n && y < n && grid.count(gkey(x, y)) > 0;
+  };
 
-          squares++;
-        }
-      }
+  for (const auto& a : grid) {
+    for (const auto& b : grid) {
+      if (a == b) { continue; }
+      int ax, ay, bx, by, dx, dy;
+
+      ax = a >> 8;
+      ay = a & 0xff;
+
+      bx = b >> 8;
+      by = b & 0xff;
+
+      dx = bx - ax;
+      dy = by - ay;
+
+      if (aligned && dx != 0 && dy != 0) { continue; }
+
+      if (has(bx - dy, by + dx) && has(ax - dy, ay + dx)) { count++; }
     }
   }
 
-  return squares;
+  return count / 4;
 }
 
 void run(const std::string& input_file = "03/prompt.txt") {
@@ -47,10 +52,10 @@ void run(const std::string& input_file = "03/prompt.txt") {
     }
   }
 
-  long p1_result = squares(grid, n, 1);
+  long p1_result = squares(grid, n, true);
   std::cout << "Part 1: " << p1_result << std::endl;
 
-  long p2_result = squares(grid, n, n);
+  long p2_result = squares(grid, n, false);
   std::cout << "Part 2: " << p2_result << std::endl;
 }
 
