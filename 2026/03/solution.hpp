@@ -1,5 +1,6 @@
 #pragma once
 #include "../common/aoc.hpp"
+#include <unordered_set>
 
 namespace day03 {
 
@@ -7,11 +8,11 @@ size_t gkey(size_t x, size_t y) {
   return (x << 8) | y;
 }
 
-long squares(std::set<size_t>& grid, size_t n, bool aligned) {
-  size_t count = 0;
+std::pair<size_t, size_t> squares(std::unordered_set<size_t>& grid, size_t n) {
+  std::pair<size_t, size_t> counts;
 
-  auto has = [&](size_t x, size_t y) {
-    return x >= 0 && y >= 0 && x < n && y < n && grid.count(gkey(x, y)) > 0;
+  auto has = [&](int x, int y) {
+    return x >= 0 && y >= 0 && x < static_cast<int>(n) && y < static_cast<int>(n) && grid.count(gkey(x, y)) > 0;
   };
 
   for (const auto& a : grid) {
@@ -28,19 +29,24 @@ long squares(std::set<size_t>& grid, size_t n, bool aligned) {
       dx = bx - ax;
       dy = by - ay;
 
-      if (aligned && dx != 0 && dy != 0) { continue; }
+      if (has(bx - dy, by + dx) && has(ax - dy, ay + dx)) {
+        counts.second++;
 
-      if (has(bx - dy, by + dx) && has(ax - dy, ay + dx)) { count++; }
+        if (dx == 0 || dy == 0) { counts.first++; }
+      }
     }
   }
 
-  return count / 4;
+  counts.first /= 4;
+  counts.second  /= 4;
+
+  return counts;
 }
 
 void run(const std::string& input_file = "03/prompt.txt") {
   auto lines = AOC::read_lines(input_file);
 
-  std::set<size_t> grid;
+  std::unordered_set<size_t> grid;
   size_t n = lines.size();
 
   for (size_t y = 0; y < n; y++) {
@@ -52,11 +58,9 @@ void run(const std::string& input_file = "03/prompt.txt") {
     }
   }
 
-  long p1_result = squares(grid, n, true);
-  std::cout << "Part 1: " << p1_result << std::endl;
-
-  long p2_result = squares(grid, n, false);
-  std::cout << "Part 2: " << p2_result << std::endl;
+  std::pair<size_t, size_t> counts = squares(grid, n);
+  std::cout << "Part 1: " << counts.first << std::endl;
+  std::cout << "Part 2: " << counts.second << std::endl;
 }
 
 } // namespace day03
